@@ -1,170 +1,183 @@
-# RV32 Game Kit — Game 2D pada Prosesor RISC-V di FPGA Basys 3
+# SPACE SHOOTER — Penembak Luar Angkasa Mini (RV32 Game Kit)
 
-Kit awal Proyek Akhir **Sistem Tertanam**, Sarjana Terapan Teknik Elektronika FV UNY,
-semester gasal 2026/2027. Dosen pengampu: Faris Yusuf Baktiar, M.Cs.
+Proyek Akhir Mata Kuliah **Sistem Tertanam**  
+Sarjana Terapan Teknik Elektronika, Fakultas Vokasi, Universitas Negeri Yogyakarta (Semester Gasal 2026/2027)  
+Dosen Pengampu: **Faris Yusuf Baktiar, M.Cs.**
 
-Kit ini berisi **SoC RISC-V lengkap** (prosesor RV32I, memori, VGA, keyboard PS/2,
-7-segment) dan **pustaka C** untuk membuat game. Semua bagian sudah diuji di
-simulasi. Tugas kelompok: membuat game di `sw/game/game.c`, mengembangkan
-antarmukanya, dan mengerjakan satu tugas hardware RISC-V.
+Implementasi game 2D **SPACE SHOOTER (Penembak Luar Angkasa Mini)** pada SoC prosesor lunak **RISC-V (RV32I)** di papan FPGA **Digilent Basys 3** dengan keluaran layar **VGA 160×120 (RGB332, 60 FPS)**, input **keyboard PS/2** maupun tombol *on-board*, serta indikator **LED** dan **7-segment**.
 
 ---
 
-## 1. Struktur folder
+## 1. Identitas Kelompok
 
-```
-rv32-game-kit/
-├── hw/                         Hardware (VHDL)
-│   ├── core/                   rv_pkg, alu, regfile, rv32i_core (prosesor)
-│   ├── mem/                    main_mem (32 KB), fb_mem (framebuffer), program_init (otomatis)
-│   ├── periph/                 vga_fb, ps2_rx, key_state, seg7_hex
-│   ├── top/                    soc (bus MMIO), top_basys3, basys3.xdc
-│   ├── sim/                    tb_soc (testbench + "kamera" VGA)
-│   └── vivado/                 create_project.tcl, build_bitstream.tcl
-├── sw/                         Software (C)
-│   ├── common/                 hal.h, keys.h, gfx.c, font.h, libmini.c, crt0.S, link.ld
-│   ├── hal_rv.c                HAL untuk FPGA (memory-mapped I/O)
-│   ├── hal_pc.c                HAL untuk laptop (SDL2)
-│   ├── demo/                   demo bola memantul + uji keyboard
-│   ├── selftest/               uji instruksi prosesor
-│   └── game/                   KERANGKA GAME — diisi kelompok
-├── tools/                      bin2vhd.py, ppm2png.py, gen_font.py
-├── release/                    bitstream & laporan Vivado untuk pengumpulan
-└── Makefile
-```
+* **Kelas:** C2
+* **Kelompok:** Kelompok 05
+* **Nama Game:** SPACE SHOOTER (Penembak Luar Angkasa Mini)
 
-## 2. Mulai cepat
+| No | Nama Lengkap | NIM |
+| :-: | :--- | :--- |
+| 1 | Mukhammad Rusdi khakim | 25090620016 |
+| 2 | Khoirul Azzam Mubarok | 25090620017 |
+| 3 | Fatchurrohman | 25090620018 |
+| 4 | Rafif Abyashaki Pradenandana | 25090620020 |
+| 5 | Arwi Kafka Wardhana | 25090620024 |
 
-Semua perintah dijalankan dari folder repositori (Windows: terminal **MSYS2 UCRT64**).
 
-### a. Jalankan di laptop (paling cepat untuk mengembangkan game)
+---
+
+## 2. Link Video Demo (YouTube)
+
+* **Tautan Video Demo di Basys 3 & Monitor VGA:** 
+* **Judul Video:** 
+
+---
+
+## 3. Fitur Game yang Selesai
+
+Berdasarkan implementasi pada `sw/game/game.c`, fitur yang telah selesai dan diuji meliputi:
+
+1. **Fitur Wajib:**
+   * Pesawat pemain dapat bergerak ke kiri dan ke kanan serta menembakkan peluru (maksimal 3 peluru aktif bersamaan).
+   * Formasi musuh minimal 3 baris yang bergerak menyamping (kiri–kanan) dan turun setiap kali menyentuh tepi layar.
+   * Tampilan skor secara *real-time* pada layar **VGA** dan **7-segment** 4-digit (`0000`–`9999`).
+   * Kondisi **Kalah (*Game Over*)** apabila formasi musuh mencapai baris pemain atau nyawa pemain habis.
+   * Kondisi **Menang (*Victory*)** apabila seluruh musuh/gelombang berhasil dihancurkan.
+   * Fitur **main ulang (*restart*)** langsung dari menu/layar akhir tanpa perlu menekan *reset* perangkat keras.
+
+2. **Fitur Bonus & Tambahan:**
+   * Musuh dapat membalas tembakan ke arah pemain.
+   * Perisai (*bunker*) pelindung yang dapat rusak secara bertahap saat terkena tembakan.
+   * Kecepatan gelombang musuh meningkat seiring bertambahnya tahap/gelombang.
+   * Bentuk *sprite* dan karakter musuh berbeda pada tiap baris.
+   * Dua mode permainan: **Mode MISI** (5 level: Mudah, Sedang, Sulit, lengkap dengan *Boss*) dan **Mode ENDLESS**.
+   * Rintangan **meteor jatuh** (pada Mode MISI, meteor yang lolos ke bawah mengurangi nyawa pemain).
+   * Sistem *power-up* / item **`R`**, **`W`**, **`P`** (maksimal 8 kali), **Shield**, **Ultimate Laser**, serta fitur **Jeda (*Pause*)**.
+
+---
+
+## 4. Kontrol Keyboard dan Papan Basys 3
+
+### a. Kontrol Keyboard (PC SDL2 & Keyboard USB/PS2 di Basys 3)
+
+| Tombol | Fungsi di Menu | Fungsi saat Bermain (*Gameplay*) |
+| :--- | :--- | :--- |
+| **`A`** / **`Panah Kiri`** | Kembali / Batal | Gerakkan pesawat ke kiri |
+| **`D`** / **`Panah Kanan`** | — | Gerakkan pesawat ke kanan |
+| **`W`** / **`Panah Atas`** | Pilih opsi ke atas | — |
+| **`S`** / **`Panah Bawah`** | Pilih opsi ke bawah | — |
+| **`Spasi`** | Konfirmasi pilihan | Tembak peluru biasa (maks. 3 peluru) |
+| **`Enter`** / **`E`** | Konfirmasi pilihan (`Enter`) | Aktifkan **Ultimate Laser** (saat energi penuh) |
+| **`P`** | — | Jeda / lanjutkan permainan (*Pause*) |
+| **`F12`** *(khusus PC)* | Simpan tangkapan layar (`screenshot.ppm`) | Simpan tangkapan layar (`screenshot.ppm`) |
+
+### b. Kontrol & Indikator di Papan FPGA Basys 3
+
+| Komponen Basys 3 | Fungsi |
+| :--- | :--- |
+| **SW15** | Posisi atas = menahan prosesor dalam kondisi *reset*; posisi bawah = prosesor berjalan normal |
+| **btnL / btnR** | Gerak pesawat ke kiri / kanan (ekuivalen tombol panah kiri/kanan) |
+| **btnU / btnD** | Navigasi menu ke atas / bawah (ekuivalen tombol panah atas/bawah) |
+| **btnC** | Konfirmasi menu / menembak (ekuivalen tombol `Enter` dan `Spasi`) |
+| **7-Segment (4 digit)** | Menampilkan skor permainan (`0000`–`9999`) |
+| **LED0 – LED3** | Indikator sisa nyawa pemain |
+| **LED4 – LED13** | Indikator bar energi untuk *Ultimate Laser* |
+| **LED15** | Indikator *halt* (menyala jika prosesor menemui instruksi tak dikenal / `ecall`) |
+| **Port USB HID (J2)** | Input keyboard USB (mode PS/2) |
+| **Port VGA** | Keluaran tampilan ke monitor VGA (`640×480 @ 60 Hz` dari framebuffer `160×120`) |
+
+---
+
+## 5. Tugas Hardware RISC-V yang Dikerjakan
+
+* **Pilihan Tugas Hardware:** `<Pilih sesuai yang dikerjakan kelompok, misal: Ekstensi M (MUL/DIV/REM) / Periferal Suara PWM / Instruksi Kustom / Framebuffer>`
+* **Berkas VHDL & Software yang Dimodifikasi:**
+  * `<Contoh: hw/core/rv_pkg.vhd, hw/core/alu.vhd, hw/core/rv32i_core.vhd>`
+  * `<Contoh testbench: hw/sim/tb_...vhd>`
+* **Ringkasan Cara Kerja & Pengujian:**
+  * `<Jelaskan singkat perubahan arsitektur/modul yang ditambahkan dan hasil pengujian melalui testbench / selftest di simulasi maupun Basys 3>`
+
+---
+
+## 6. Cara Build dan Menjalankan Proyek
+
+Semua perintah di bawah dijalankan dari direktori utama repositori (`rv32-game-kit/`). Pada Windows, gunakan terminal **MSYS2 UCRT64**.
+
+### a. Build & Jalankan di Laptop (Simulasi PC dengan SDL2)
 
 ```bash
-make pc                 # demo
-make pc APP=selftest    # uji prosesor versi PC
-make pc APP=game        # game kelompok
+# Menjalankan game kelompok
+make pc APP=game
+
+# (Opsional) Menjalankan demo atau pengujian instruksi selftest
+make pc
+make pc APP=selftest
 ```
 
-Muncul jendela 640×480. Tekan **F12** untuk menyimpan tangkapan layar `screenshot.ppm`
-(ubah ke PNG: `python3 tools/ppm2png.py screenshot.ppm screenshot.png`).
+*(Catatan Windows MSYS2 UCRT64: apabila linker memerlukan `SDL2main` secara eksplisit, gunakan perintah berikut)*:
+```bash
+gcc -O2 -Wall -Wextra -Isw/common -IC:/msys64/ucrt64/include/SDL2 -Dmain=SDL_main -o build/game_pc sw/game/game.c sw/common/gfx.c sw/hal_pc.c -lmingw32 -lSDL2main -lSDL2
+./build/game_pc
+```
 
-### b. Jalankan di FPGA Basys 3
+### b. Build untuk RISC-V & Pemrograman FPGA Basys 3
 
-1. Compile program untuk RISC-V:
+1. **Kompilasi kode C game ke instruksi RISC-V dan inisialisasi memori (`hw/mem/program_init.vhd`):**
    ```bash
-   make rv APP=demo
+   make rv APP=game
    ```
-   Perintah ini menulis `hw/mem/program_init.vhd` (isi awal memori) dan
-   `build/demo.lst` (hasil disassembly — berguna untuk laporan).
-   Pengguna Ubuntu yang memakai compiler dari apt: `make rv CROSS=riscv64-unknown-elf-`.
-2. **Sekali saja**, buat proyek Vivado. Di Vivado 2026.1 buka *Window → Tcl Console*:
+   *(Jika memakai ekstensi M, tambahkan `MARCH=rv32im` sesuai konfigurasi tugas hardware).*
+
+2. **Buat proyek Vivado (cukup sekali di awal) melalui *Tcl Console* Vivado:**
    ```tcl
-   cd C:/lokasi/rv32-game-kit
+   cd D:/proyek/rv32-game-kit
    source hw/vivado/create_project.tcl
    ```
-3. Klik **Generate Bitstream** (atau `source hw/vivado/build_bitstream.tcl`, yang juga
-   menyalin bitstream dan laporan pemakaian sumber daya ke `release/`).
-4. *Open Hardware Manager → Auto Connect → Program Device*.
-5. Pastikan **SW15 di posisi bawah** (SW15 atas = prosesor ditahan reset).
 
-Setiap kali kode C berubah: ulangi `make rv`, lalu Generate Bitstream lagi.
+3. **Generate Bitstream:**
+   Klik **Generate Bitstream** pada *Flow Navigator* Vivado (atau jalankan `source hw/vivado/build_bitstream.tcl`) hingga menghasilkan `release/rv32_game.bit`, `release/utilization.txt`, dan `release/timing_summary.txt`.
 
-### c. Simulasi (opsional, butuh GHDL)
+4. **Program ke Papan Basys 3:**
+   * Sambungkan kabel micro-USB ke laptop, monitor ke port VGA, dan keyboard ke port USB J2.
+   * Buka **Hardware Manager → Auto Connect → Program Device**, pilih `release/rv32_game.bit`, lalu klik **Program**.
+   * Pastikan sakelar **SW15** berada di posisi **bawah** agar prosesor mulai mengeksekusi game.
 
-```bash
-make sim APP=demo FRAMES=3
+### c. Simulasi Hardware (Vivado / GHDL)
+
+* **Vivado:** Buka proyek di Vivado, pilih **Simulation → Run Simulation → Run Behavioral Simulation** (top module `tb_soc`).
+* **GHDL (opsional):**
+  ```bash
+  make sim APP=game FRAMES=3
+  ```
+
+---
+
+## 7. Struktur Repositori
+
+```text
+rv32-game-kit/
+├── hw/                         # Desain perangkat keras (VHDL)
+│   ├── core/                   # Inti prosesor RISC-V (rv_pkg, alu, regfile, rv32i_core)
+│   ├── mem/                    # Memori utama 32 KB, framebuffer, dan program_init.vhd
+│   ├── periph/                 # Periferal VGA, penerima PS/2, key_state, 7-segment
+│   ├── top/                    # Bus MMIO SoC, top_basys3, dan constraint basys3.xdc
+│   ├── sim/                    # Testbench simulasi (tb_soc dan testbench tugas hardware)
+│   └── vivado/                 # Skrip Tcl pembuatan proyek & build bitstream
+├── sw/                         # Perangkat lunak (C & Assembly)
+│   ├── common/                 # HAL header, definisi tombol, pustaka grafis, font, crt0.S, link.ld
+│   ├── hal_rv.c                # Implementasi HAL untuk target FPGA Basys 3 (MMIO)
+│   ├── hal_pc.c                # Implementasi HAL untuk target PC (SDL2)
+│   ├── demo/                   # Aplikasi demo bawaan kit
+│   ├── selftest/               # Aplikasi uji mandiri instruksi RV32
+│   └── game/                   # Kode sumber utama game kelompok (game.c)
+├── tools/                      # Utilitas konversi biner ke VHDL & PPM ke PNG
+├── release/                    # Bitstream akhir (rv32_game.bit) & laporan Vivado
+└── Makefile                    # Otomasi kompilasi PC, RISC-V, dan simulasi
 ```
 
-Testbench menjalankan program di prosesor, mengirim tombol **W** lewat protokol PS/2,
-lalu menyimpan tampilan VGA frame ke-3 sebagai `build/frame.png`. Simulasi juga bisa
-dijalankan di Vivado (*Run Simulation*, top `tb_soc`); satu frame = 16,8 ms waktu simulasi.
+---
 
-## 3. Kontrol di board
+## 8. Referensi
 
-| Kontrol | Fungsi |
-| --- | --- |
-| SW15 | atas = reset, bawah = jalan |
-| btnU / btnD / btnL / btnR | sama dengan tombol panah keyboard |
-| btnC | sama dengan Enter dan Spasi |
-| LED15 | menyala bila prosesor berhenti (instruksi tak dikenal / `ecall`) |
-| 7-segment | diatur program (`score_show`, `seg7_hex`) |
-| Port USB (J2) | keyboard |
-| Port VGA | monitor |
-
-## 4. Peta memori
-
-| Alamat | Isi | Akses |
-| --- | --- | --- |
-| `0x0000_0000`–`0x0000_7FFF` | Memori utama 32 KB: program, data, stack | baca/tulis |
-| `0x1000_0000`–`0x1000_4AFF` | Framebuffer 160×120, 1 byte/piksel RGB332 | baca/tulis |
-| `0x2000_0000` | BTN: bit 0–4 = U, D, L, R, C | baca |
-| `0x2000_0004` | SW: 16 sakelar | baca |
-| `0x2000_0008` | LED: 16 LED | tulis |
-| `0x2000_000C` | SEG7: 4 digit heksa | tulis |
-| `0x2000_0010` | FRAME: naik 1 setiap frame (60 Hz) | baca |
-| `0x2000_0014` | RAND: LFSR 16 bit | baca |
-| `0x2000_0018` | KEYEVT: event keyboard terakhir | baca |
-| `0x2000_0100`–`0x2000_011C` | KEYS: 256 bit status tombol | baca |
-
-Piksel (x, y) berada di `0x1000_0000 + y*160 + x`. Warna RGB332: `rrrgggbb`
-(0x00 hitam, 0xFF putih, 0xE0 merah, 0x1C hijau, 0x03 biru).
-
-## 5. Fungsi HAL (`sw/common/hal.h`)
-
-| Fungsi | Keterangan |
-| --- | --- |
-| `hal_init()` | panggil sekali di awal `main()` |
-| `wait_vsync()` | tunggu frame berikutnya (60 FPS) dan perbarui status tombol |
-| `frame_count()`, `rand16()` | penghitung frame, angka acak 0–65535 |
-| `fb_clear(c)`, `fb_pixel(x,y,c)`, `fb_get(x,y)` | layar dan piksel |
-| `fb_rect(x,y,w,h,c)`, `fb_frame(x,y,w,h,c)` | kotak terisi dan garis tepi |
-| `fb_sprite(x,y,rows,w,h,c)` | gambar 1 bit (lebar ≤ 8) |
-| `fb_text(x,y,s,c)`, `fb_text_big(x,y,s,c,skala)` | teks font 3×5 (sel 4×6) |
-| `fb_text_width(s,skala)` | lebar teks, untuk menengahkan judul |
-| `fb_number(x,y,n,c)`, `fb_hex(x,y,v,digit,c)` | angka desimal / heksa |
-| `key_down(k)` | 1 selama tombol ditekan (`KEY_W`, `KEY_UP`, …, lihat `keys.h`) |
-| `key_pressed(k)` | 1 hanya pada frame tombol mulai ditekan (untuk menu) |
-| `score_show(a,b)` | dua skor desimal 0–99 di 7-segment |
-| `led_set(v)`, `sw_read()`, `seg7_hex(v)` | LED, sakelar, 7-segment heksa |
-
-## 6. Tips membuat game
-
-- **Kembangkan di laptop dulu** (`make pc APP=game`), baru uji di board.
-- **Jangan `fb_clear()` setiap frame.** Framebuffer langsung tampil ke monitor, jadi
-  menghapus seluruh layar membuat gambar berkedip. Hapus objek di posisi lamanya,
-  lalu gambar di posisi baru (lihat `sw/demo/demo.c`).
-- **RV32I tidak punya instruksi kali/bagi.** `*`, `/`, `%` dengan variabel dihitung oleh
-  `libmini.c` (lambat). Gunakan geser (`x << 2` = `x * 4`) bila bisa.
-  Perkalian dengan konstanta (mis. `y * 160`) sudah diubah compiler menjadi geser.
-- Gunakan **fixed-point** untuk gerak halus: simpan posisi ×16, tampilkan `pos >> 4`.
-- Tidak ada `printf`, `malloc`, atau pustaka standar C. Gunakan array statis.
-- Batas memori: program + data maksimum ~28 KB (4 KB untuk stack).
-
-## 7. Titik pengembangan hardware
-
-Cari komentar `[PENGEMBANGAN]` di kode VHDL:
-
-| Tugas | File yang diubah |
-| --- | --- |
-| Ekstensi M (`mul`, `div`, `rem`) | `rv_pkg.vhd`, `alu.vhd`, `rv32i_core.vhd`; compile dengan `make rv MARCH=rv32im`; uji dengan `APP=selftest` |
-| Periferal baru (suara PWM, timer) | `soc.vhd` (alamat `0x2000_0020` ke atas), `top_basys3.vhd`, `basys3.xdc`, `hal.h`, `hal_rv.c`, `hal_pc.c` |
-| Instruksi kustom | opcode `OPC_CUSTOM0` di `rv32i_core.vhd`; panggil dari C dengan `asm volatile(".insn r 0x0B, ...")` |
-| Framebuffer 1 bit/piksel atau double buffer | `fb_mem.vhd`, `vga_fb.vhd`, `gfx.c` |
-
-## 8. Mengatasi masalah
-
-| Gejala | Penyebab / solusi |
-| --- | --- |
-| Layar hitam, LED15 mati | SW15 masih di atas (reset). Turunkan SW15. |
-| LED15 menyala | Prosesor menemui instruksi tak dikenal. Periksa `MARCH` (harus `rv32i` kecuali ekstensi M sudah dibuat). |
-| Monitor "No signal" | Periksa kabel VGA; coba monitor lain. |
-| Tombol tidak terbaca di board | Keyboard tidak kompatibel dengan chip USB→PS/2 Basys 3. Lihat angka EVENT di demo: bila tidak berubah saat ditekan, ganti keyboard (keyboard sederhana/lama lebih mudah dikenali). Tombol board tetap bisa dipakai. |
-| `riscv-none-elf-gcc: command not found` | Folder `bin` xPack belum masuk PATH (lihat jobsheet). |
-| `sdl2-config: command not found` | Windows: gunakan terminal **MSYS2 UCRT64**, bukan MSYS. Linux: `sudo apt install libsdl2-dev`. |
-| Program terlalu besar | Pesan dari linker: kurangi data/array besar. |
-
-## 9. Referensi
-
-- S. Harris & D. Harris, *Digital Design and Computer Architecture: RISC-V Edition*, 2021 (Bab 6, 7, 9).
-- F. Bruno, *FPGA Programming for Beginners*, 2021 (Bab 9 VGA, Bab 10 keyboard).
-- Digilent, *Basys 3 Reference Manual*.
+* S. Harris & D. Harris, *Digital Design and Computer Architecture: RISC-V Edition*, Morgan Kaufmann, 2021.
+* F. Bruno, *FPGA Programming for Beginners*, Packt Publishing, 2021.
+* Digilent, *Basys 3 FPGA Board Reference Manual*.
