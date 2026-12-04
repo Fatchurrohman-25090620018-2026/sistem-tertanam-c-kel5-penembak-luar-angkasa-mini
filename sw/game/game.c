@@ -27,7 +27,7 @@
  *   - Latar bintang parallax warna-warni (putih, biru, ungu, kuning).
  *   - 3 perisai/bunker yang dapat hancur bertahap & diperbaiki lewat Power-Up.
  *   - 4 Power-Up jatuh ([T] Triple Shot, [R] Rapid Fire, [S] Shield Fix, [H] +1 Hati),
- *     sistem Combo (X2/X3), dan Komandan Berzirah (2 HP) di Gelombang 2 & 3.
+ *     sistem Combo (X2/X3), dan Komandan Berzirah (2 HP) yang menyesuaikan tingkat kesulitan.
  */
 
 #include "hal.h"
@@ -85,7 +85,7 @@ static const uint8_t PALETTE[16] = {
 #define UFO_Y           13
 
 #define MAX_PBULLETS    3       /* Sesuai petunjuk jobsheet: maks 3 peluru */
-#define MAX_EBULLETS    4
+#define MAX_EBULLETS    6       /* Mudah: 2, Normal: 4, Sulit: 6 */
 #define PBULLET_W       3
 #define PBULLET_H       5
 #define EBULLET_W       3
@@ -291,7 +291,7 @@ typedef struct {
     int x, y;
     uint8_t alive;
     uint8_t type;       /* 0..2 sesuai baris */
-    uint8_t hp;         /* 1 atau 2 (komandan berzirah di wave >= 2) */
+    uint8_t hp;         /* 1 atau 2 (komandan berzirah) */
     uint8_t flash;      /* kilat putih saat zirah retak */
 } enemy_t;
 
@@ -484,21 +484,32 @@ static void repair_shields(game_t *g)
 
 static void init_wave(game_t *g, int wave)
 {
+    static const int init_fire_cd[3] = { 70, 45, 25 };
+
     g->wave = wave;
     g->enemies_alive = ENEMY_COUNT;
     g->enemy_dir = 1;
     g->enemy_move_timer = 0;
-    g->enemy_fire_timer = 45;
+    g->enemy_fire_timer = init_fire_cd[g->difficulty];
 
     int start_y = 22 + ((wave - 1) << 1);
     int idx = 0;
     for (int r = 0; r < ENEMY_ROWS; r++) {
         for (int c = 0; c < ENEMY_COLS; c++) {
+            uint8_t hp = 1;
+            if (g->difficulty == 0) {
+                if (r == 0 && wave >= 3) hp = 2;
+            } else if (g->difficulty == 1) {
+                if (r == 0 && wave >= 2) hp = 2;
+            } else {
+                if (r == 0 || (r == 1 && wave >= 3)) hp = 2;
+            }
+
             g->enemies[idx].x     = 22 + (c << 4);
             g->enemies[idx].y     = start_y + r * ENEMY_SPACING_Y;
             g->enemies[idx].alive = 1;
             g->enemies[idx].type  = (uint8_t)r;
-            g->enemies[idx].hp    = (r == 0 && wave >= 2) ? 2 : 1;
+            g->enemies[idx].hp    = hp;
             g->enemies[idx].flash = 0;
             idx++;
         }
@@ -517,9 +528,11 @@ static void init_wave(game_t *g, int wave)
 
 static void start_new_game(game_t *g)
 {
+    static const int start_lives[3] = { 4, 3, 2 };
+
     g->score = 0;
     g->win = 0;
-    g->lives = PLAYER_LIVES;
+    g->lives = start_lives[g->difficulty];
     g->player_x_fp = ((SCREEN_W - PLAYER_W) >> 1) << 4;
     g->invuln_timer = 0;
     g->triple_timer = 0;
@@ -535,10 +548,13 @@ static void start_new_game(game_t *g)
 
 static int calc_enemy_interval(const game_t *g)
 {
-    int base = 18 - (g->wave << 2) - (g->difficulty << 1);
+    static const int base_int[3] = { 25, 17, 11 };
+    static const int min_int[3]  = { 6,  3,  2  };
+
+    int base = base_int[g->difficulty] - (g->wave * 3);
     int bonus_slow = g->enemies_alive >> 2;
     int interval = base + bonus_slow;
-    if (interval < 2) interval = 2;
+    if (interval < min_int[g->difficulty]) interval = min_int[g->difficulty];
     return interval;
 }
 
@@ -606,8 +622,12 @@ static void spawn_player_bullet(game_t *g)
 
 static void spawn_enemy_bullet(game_t *g)
 {
+    static const int max_eb[3]  = { 2, 4, 6 };
+    static const int base_vy[3] = { 14, 20, 28 };
+
     int slot = -1;
-    for (int i = 0; i < MAX_EBULLETS; i++) {
+    int limit = max_eb[g->difficulty];
+    for (int i = 0; i < limit; i++) {
         if (!g->ebullets[i].active) { slot = i; break; }
     }
     if (slot < 0) return;
@@ -625,7 +645,7 @@ static void spawn_enemy_bullet(game_t *g)
                 g->ebullets[slot].x_fp = (g->enemies[idx].x + 5) << 4;
                 g->ebullets[slot].y_fp = (g->enemies[idx].y + ENEMY_H) << 4;
                 g->ebullets[slot].vx_fp = 0;
-                g->ebullets[slot].vy_fp = 18 + (g->wave << 2) + (g->difficulty << 2);
+                g->ebullets[slot].vy_fp = base_vy[g->difficulty] + (g->wave << 2);
                 g->ebullets[slot].active = 1;
                 g->ebullets[slot].glow_col = PALETTE[4];
                 return;
@@ -856,6 +876,7 @@ static void game_update(game_t *g)
                     g->enemies[e].hp--;
                     g->enemies[e].flash = 6;
                 } else {
+                    static const uint16_t pwr_mask[3] = { 3, 7, 15 };
                     g->enemies[e].alive = 0;
                     g->enemies_alive--;
                     g->combo++;
@@ -864,7 +885,7 @@ static void game_update(game_t *g)
                               g->enemies[e].x, g->enemies[e].y,
                               enemy_popup_col[g->enemies[e].type]);
                     spawn_boom(g, g->enemies[e].x, g->enemies[e].y - 1);
-                    if ((rand16() & 7) == 0) {
+                    if ((rand16() & pwr_mask[g->difficulty]) == 0) {
                         spawn_powerup(g, g->enemies[e].x + 3, g->enemies[e].y + 4, -1);
                     }
                 }
@@ -924,10 +945,14 @@ static void game_update(game_t *g)
     if (g->enemy_fire_timer > 0) {
         g->enemy_fire_timer--;
     } else {
+        static const int fire_base[3] = { 62, 40, 22 };
+        static const int fire_min[3]  = { 28, 16, 8  };
+        static const uint16_t fire_mask[3] = { 31, 15, 15 };
+
         spawn_enemy_bullet(g);
-        int base_cd = 46 - (g->wave << 3) - (g->difficulty << 3);
-        if (base_cd < 14) base_cd = 14;
-        g->enemy_fire_timer = base_cd + (int)(rand16() & 31);
+        int base_cd = fire_base[g->difficulty] - (g->wave * 5);
+        if (base_cd < fire_min[g->difficulty]) base_cd = fire_min[g->difficulty];
+        g->enemy_fire_timer = base_cd + (int)(rand16() & fire_mask[g->difficulty]);
     }
 
     for (int e = 0; e < ENEMY_COUNT; e++) {
@@ -950,10 +975,11 @@ static void game_update(game_t *g)
         }
 
         if (hit_edge) {
+            int drop_y = 3 + g->difficulty; /* Mudah: 3, Normal: 4, Sulit: 5 */
             g->enemy_dir = -g->enemy_dir;
             for (int e = 0; e < ENEMY_COUNT; e++) {
                 if (!g->enemies[e].alive) continue;
-                g->enemies[e].y += ENEMY_DROP_Y;
+                g->enemies[e].y += drop_y;
                 hit_shield(g, g->enemies[e].x, g->enemies[e].y, ENEMY_W, ENEMY_H);
                 if (g->enemies[e].y + ENEMY_H >= PLAYER_Y) {
                     g->win = 0;
