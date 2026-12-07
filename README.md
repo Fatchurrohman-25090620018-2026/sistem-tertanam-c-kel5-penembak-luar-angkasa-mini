@@ -18,7 +18,7 @@ Dosen Pengampu: **Faris Yusuf Baktiar, M.Cs.**
 | 2 | `Fatchurrohman` | `25090620018` | `Inisialisasi proyek & build FPGA: menyiapkan RV32 Game Kit, build bitstream Vivado, pengambilan data timing/utilization, update program_init.vhd, README` |
 | 3 | `Khoirul Azzam Mubarok` | `25090620017` | `Pengembangan utama game (sw/game/game.c): base game, aset/sprite, logika mode, perbaikan tampilan, perbaikan duplikasi file, merge PR` |
 | 4 | `Rafif Abhyasakhi Pradenandana` | `25090620020` | `Pengunggahan/pengemasan paket RV32 Game Kit: kode hardware VHDL, software C, tools, evidence rilis ke repo, dan perancangan base Game` |
-| 5 | `Arwi Kafka Wardhana` | `25090620024` | `Penyempurnaan tampilan/visual game` |
+| 5 | `Arwi Kafka Wardhana` | `25090620024` | `Penyempurnaan tampilan/visual game, dokumentasi dan penyusunan laporan` |
 
 ---
 
