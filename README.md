@@ -12,13 +12,13 @@ Dosen Pengampu: **Faris Yusuf Baktiar, M.Cs.**
 - **Kelas:** C
 - **Video Demo YouTube:** `[Tambahkan link video YouTube di sini]`
 
-| No | Nama Lengkap | NIM | Peran / Kontribusi |
-| --- | --- | --- | --- |
-| 1 | `rusdi` | `[NIM 1]` | `[Peran]` |
-| 2 | `[Nama Anggota 2]` | `[NIM 2]` | `[Peran]` |
-| 3 | `[Nama Anggota 3]` | `[NIM 3]` | `[Peran]` |
-| 4 | `[Nama Anggota 4]` | `[NIM 4]` | `[Peran]` |
-| 5 | `[Nama Anggota 5]` *(opsional)* | `[NIM 5]` | `[Peran]` |
+| No | Nama Lengkap | NIM |
+| --- | --- | --- |
+| 1 | `Mukhammad Rusdi Khakim` | `25090620016` |
+| 2 | `Fatchurrohman` | `25090620017` |
+| 3 | `Khoirul Azzam Mubarok` | `25090620018` | 
+| 4 | `Rafif Abhyasakhi Pradenandana` | `25090620020` |
+| 5 | `Arwi Kafka Wardhana` | `25090620024` |
 
 ---
 
