@@ -26,6 +26,14 @@ Dosen Pengampu: **Faris Yusuf Baktiar, M.Cs.**
 
 **Galaxy Striker DX** adalah game *space shooter* 2D bergaya *arcade* yang berjalan sinkron **60 FPS** pada resolusi **160×120 RGB332** (skala 4× menjadi 640×480 di monitor VGA) menggunakan prosesor RISC-V **RV32I** di FPGA Basys 3 maupun versi uji cepat PC (SDL2).
 
+<img width="350" alt="image" src="https://github.com/user-attachments/assets/05898cad-9372-4ed3-bd66-9276bbbe4cae" />
+<img width="350" alt="image" src="https://github.com/user-attachments/assets/56f0536c-0e35-4885-9293-5979a025a760" />
+<img width="350" alt="image" src="https://github.com/user-attachments/assets/1a44f941-88f5-479d-8e53-9584cb72940b" />
+<img width="350" alt="image" src="https://github.com/user-attachments/assets/e18d7891-62aa-4487-9e31-6412efd5a2e3" />
+<img width="350" alt="image" src="https://github.com/user-attachments/assets/55b92e66-9984-4572-a1cd-04107dda8d1c" />
+<img width="350" alt="image" src="https://github.com/user-attachments/assets/63ef0397-e680-4e25-8c65-6f54d83266dc" />
+
+
 ### Fitur Wajib (Jobsheet Bagian G & G.3)
 - Dikendalikan dengan keyboard (serta tombol board Basys 3 sebagai cadangan).
 - Sinkronisasi 60 FPS menggunakan `wait_vsync()` dan *differential rendering* (tanpa `fb_clear()` tiap frame agar bebas kedip).
