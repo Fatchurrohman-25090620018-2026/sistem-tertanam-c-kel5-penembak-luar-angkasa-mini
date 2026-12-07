@@ -12,13 +12,13 @@ Dosen Pengampu: **Faris Yusuf Baktiar, M.Cs.**
 - **Kelas:** C
 - **Video Demo YouTube:** https://youtu.be/bLKSW61lQr8
 
-| No | Nama Lengkap | NIM |
+| No | Nama Lengkap | NIM | Tugas / Peran |
 | --- | --- | --- |
-| 1 | `Mukhammad Rusdi Khakim` | `25090620016` |
-| 2 | `Fatchurrohman` | `25090620018` |
-| 3 | `Khoirul Azzam Mubarok` | `25090620017` | 
-| 4 | `Rafif Abhyasakhi Pradenandana` | `25090620020` |
-| 5 | `Arwi Kafka Wardhana` | `25090620024` |
+| 1 | `Mukhammad Rusdi Khakim` | `25090620016` | `Periferal Cycle Timer 32-bit: modul VHDL, testbench, integrasi MMIO 0x2000_0020, fungsi cycle_count() di HAL, dokumentasi` |
+| 2 | `Fatchurrohman` | `25090620018` | `Inisialisasi proyek & build FPGA: menyiapkan RV32 Game Kit, build bitstream Vivado, pengambilan data timing/utilization, update program_init.vhd, README` |
+| 3 | `Khoirul Azzam Mubarok` | `25090620017` | `Pengembangan utama game (sw/game/game.c): base game, aset/sprite, logika mode, perbaikan tampilan, perbaikan duplikasi file, merge PR` |
+| 4 | `Rafif Abhyasakhi Pradenandana` | `25090620020` | `Pengunggahan/pengemasan paket RV32 Game Kit: kode hardware VHDL, software C, tools, evidence rilis ke repo, dan perancangan base Game` |
+| 5 | `Arwi Kafka Wardhana` | `25090620024` | `Penyempurnaan tampilan/visual game` |
 
 ---
 
