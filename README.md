@@ -10,13 +10,13 @@ Dosen Pengampu: **Faris Yusuf Baktiar, M.Cs.**
 - **Nama Game:** Galaxy Striker DX (Penembak Luar Angkasa Mini)
 - **Kelompok:** Kelompok 05
 - **Kelas:** C
-- **Video Demo YouTube:** `[Tambahkan link video YouTube di sini]`
+- **Video Demo YouTube:** https://youtu.be/bLKSW61lQr8
 
 | No | Nama Lengkap | NIM |
 | --- | --- | --- |
 | 1 | `Mukhammad Rusdi Khakim` | `25090620016` |
-| 2 | `Fatchurrohman` | `25090620017` |
-| 3 | `Khoirul Azzam Mubarok` | `25090620018` | 
+| 2 | `Fatchurrohman` | `25090620018` |
+| 3 | `Khoirul Azzam Mubarok` | `25090620017` | 
 | 4 | `Rafif Abhyasakhi Pradenandana` | `25090620020` |
 | 5 | `Arwi Kafka Wardhana` | `25090620024` |
 
