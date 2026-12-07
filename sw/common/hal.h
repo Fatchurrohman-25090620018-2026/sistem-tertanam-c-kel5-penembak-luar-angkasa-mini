@@ -35,6 +35,7 @@
 void     hal_init(void);          /* panggil sekali di awal main()               */
 void     wait_vsync(void);        /* tunggu frame berikutnya (60 FPS) + baca tombol */
 uint32_t frame_count(void);       /* jumlah frame sejak reset                    */
+uint32_t cycle_count(void);       /* penghitung siklus 32-bit (25 MHz di FPGA)   */
 uint16_t rand16(void);            /* angka acak 0..65535                         */
 
 /* ---- Gambar --------------------------------------------------------------- */

@@ -16,6 +16,7 @@
 #define REG_FRAME  IO(0x010)
 #define REG_RAND   IO(0x014)
 #define REG_KEYEVT IO(0x018)
+#define REG_CYCLE  IO(0x020)
 #define REG_KEYS(i) IO(0x100 + 4 * (i))
 
 volatile uint8_t *const hal_fb = (volatile uint8_t *)FB_BASE;
@@ -43,6 +44,7 @@ void wait_vsync(void)
 }
 
 uint32_t frame_count(void) { return REG_FRAME; }
+uint32_t cycle_count(void) { return REG_CYCLE; }
 
 uint16_t rand16(void)
 {

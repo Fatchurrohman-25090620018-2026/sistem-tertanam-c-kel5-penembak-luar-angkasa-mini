@@ -543,10 +543,12 @@ typedef struct {
     int win;
     int screen_ver;
 
-    /* Statistik untuk layar akhir */
+    /* Statistik untuk layar akhir & pengukuran periferal timer */
     int kills;
     int max_combo;
     int next_bomb_score;
+    uint32_t upd_cycles;
+    uint32_t draw_cycles;
 
     /* Efek layar, banner, combo, & Nova Bomb */
     int border_flash;
@@ -2099,8 +2101,14 @@ static NOINLINE void game_draw(const game_t *g)
     static int last_seg_score = -1;
     static uint16_t last_led = 0xFFFF;
 
-    /* 7-segment: 4 digit desimal skor */
-    if (g->score != last_seg_score) {
+    /* 7-segment: skor desimal (normal) atau siklus timer (SW0=ON: update, SW0+SW1=ON: draw) */
+    uint16_t sw = sw_read();
+    if (sw & 1u) {
+        uint32_t cyc = (sw & 2u) ? g->draw_cycles : g->upd_cycles;
+        uint16_t disp = (cyc > 0xFFFFu) ? 0xFFFFu : (uint16_t)cyc;
+        seg7_hex(disp);
+        last_seg_score = -1;
+    } else if (g->score != last_seg_score) {
         int s = g->score;
         if (s > 9999) s = 9999;
         score_show(s / 100, s % 100);
@@ -2462,10 +2470,16 @@ int main(void)
     game_t g;
     hal_init();
     game_init(&g);
+    g.upd_cycles = 0;
+    g.draw_cycles = 0;
     for (;;) {
         wait_vsync();
         game_input(&g);
+        uint32_t t0 = cycle_count();
         game_update(&g);
+        uint32_t t1 = cycle_count();
+        g.upd_cycles = t1 - t0;
         game_draw(&g);
+        g.draw_cycles = cycle_count() - t1;
     }
 }

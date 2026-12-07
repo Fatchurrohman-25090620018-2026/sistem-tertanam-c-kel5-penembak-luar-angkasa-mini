@@ -158,6 +158,7 @@ void wait_vsync(void)
 }
 
 uint32_t frame_count(void) { return frames; }
+uint32_t cycle_count(void) { return (uint32_t)SDL_GetPerformanceCounter(); }
 uint16_t rand16(void)      { return (uint16_t)(rand() & 0xFFFF); }
 uint32_t key_last_event(void) { return last_evt; }
 uint16_t sw_read(void)     { return 0; }

@@ -69,9 +69,16 @@ Dosen Pengampu: **Faris Yusuf Baktiar, M.Cs.**
 
 ## 4. Tugas Hardware RISC-V (Langkah 7)
 
-- **Tugas yang Dikerjakan:** `[Isi tugas hardware yang dipilih, mis. Ekstensi M / Periferal Suara PWM / Periferal Timer / Framebuffer 1-bit / Instruksi Kustom]`
-- **File VHDL yang Dimodifikasi:** `[Sebutkan file di hw/ yang diubah]`
-- **Status Uji:** `[Lulus simulasi testbench & berjalan di Basys 3]`
+- **Tugas yang Dikerjakan:** **Periferal Timer 32-bit** (penghitung siklus clock 25 MHz yang dapat dibaca CPU via MMIO di alamat `0x2000_0020`, serta di-reset ke `0` dengan menulis ke alamat tersebut).
+- **File yang Ditambahkan / Dimodifikasi:**
+  - `hw/periph/cycle_timer.vhd` — modul counter siklus 32-bit sinkron.
+  - `hw/top/soc.vhd` — integrasi MMIO `0x2000_0020` (`CYCLE`).
+  - `hw/sim/tb_cycle_timer.vhd` — testbench mandiri periferal timer.
+  - `sw/common/hal.h`, `sw/hal_rv.c`, `sw/hal_pc.c`, `sw/game/game.c` — fungsi `cycle_count()` untuk mengukur jumlah siklus `game_update()` dan `game_draw()`.
+- **Cara Membaca Pengukuran di Basys 3:**
+  - `SW0 = bawah` (normal): 7-segment menampilkan **skor desimal** game.
+  - `SW0 = atas, SW1 = bawah`: 7-segment menampilkan **jumlah siklus `game_update()`** (4 digit heksa, 1 siklus = 40 ns @ 25 MHz).
+  - `SW0 = atas, SW1 = atas`: 7-segment menampilkan **jumlah siklus `game_draw()`** (4 digit heksa).
 
 ---
 

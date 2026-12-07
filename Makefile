@@ -81,7 +81,7 @@ $(PROG_VHD): $(RV_ELF)
 HW_SRC := hw/core/rv_pkg.vhd $(PROG_VHD) hw/core/alu.vhd hw/core/regfile.vhd \
           hw/core/rv32i_core.vhd hw/mem/main_mem.vhd hw/mem/fb_mem.vhd \
           hw/periph/vga_fb.vhd hw/periph/ps2_rx.vhd hw/periph/key_state.vhd \
-          hw/top/soc.vhd hw/sim/tb_soc.vhd
+          hw/periph/cycle_timer.vhd hw/top/soc.vhd hw/sim/tb_soc.vhd
 FRAMES ?= 3
 
 .PHONY: sim

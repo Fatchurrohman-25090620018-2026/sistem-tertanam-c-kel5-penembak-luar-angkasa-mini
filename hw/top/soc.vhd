@@ -11,8 +11,8 @@
 --   0x2000_0010  FRAME  (baca)  penghitung frame, naik 1 setiap vblank (60 Hz)
 --   0x2000_0014  RAND   (baca)  angka acak 16 bit (LFSR berjalan bebas)
 --   0x2000_0018  KEYEVT (baca)  event keyboard terakhir (lihat key_state.vhd)
+--   0x2000_0020  CYCLE  (baca/tulis) penghitung siklus 32-bit (tulis = reset ke 0)
 --   0x2000_0100 - 0x2000_011C  KEYS (baca) 256 bit status tombol, 8 word
---   [PENGEMBANGAN] periferal baru: gunakan alamat 0x2000_0020 ke atas
 --
 -- Semua pembacaan bus berlatensi 1 siklus (seperti BRAM).
 -- =============================================================================
@@ -67,6 +67,8 @@ architecture rtl of soc is
   signal kvalid : std_logic;
   signal keys : std_logic_vector(255 downto 0);
   signal kevt : std_logic_vector(31 downto 0);
+  signal timer_cnt : std_logic_vector(31 downto 0);
+  signal timer_clr : std_logic;
 begin
 
   -- ---------------------------------------------------------------------------
@@ -141,6 +143,7 @@ begin
           when "000100" => io_dout <= std_logic_vector(frame_cnt);    -- 0x010
           when "000101" => io_dout(15 downto 0) <= lfsr;              -- 0x014
           when "000110" => io_dout <= kevt;                           -- 0x018
+          when "001000" => io_dout <= timer_cnt;                      -- 0x020 (CYCLE)
           when others   => null;
         end case;
       end if;
@@ -191,6 +194,11 @@ begin
   u_keys : entity work.key_state
     port map (clk => clk, rst => rst, code => kcode, valid => kvalid,
               keys => keys, last_evt => kevt);
+
+  timer_clr <= '1' when (sel_io = '1' and d_we /= "0000" and d_addr(11 downto 2) = "0000001000") else '0';
+
+  u_timer : entity work.cycle_timer
+    port map (clk => clk, rst => rst, clr => timer_clr, count => timer_cnt);
 
   led      <= led_reg;
   seg7_val <= seg_reg;
