@@ -14,7 +14,7 @@ Dosen Pengampu: **Faris Yusuf Baktiar, M.Cs.**
 
 | No | Nama Lengkap | NIM | Peran / Kontribusi |
 | --- | --- | --- | --- |
-| 1 | `[Nama Anggota 1]` | `[NIM 1]` | `[Peran]` |
+| 1 | `rusdi` | `[NIM 1]` | `[Peran]` |
 | 2 | `[Nama Anggota 2]` | `[NIM 2]` | `[Peran]` |
 | 3 | `[Nama Anggota 3]` | `[NIM 3]` | `[Peran]` |
 | 4 | `[Nama Anggota 4]` | `[NIM 4]` | `[Peran]` |
